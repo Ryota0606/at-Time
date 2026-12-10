@@ -1,0 +1,19 @@
+{
+  "name": "at Time",
+  "short_name": "at Time",
+  "description": "時刻ではなく、今の時間の感じ方をひとことで返す",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dfe6dc",
+  "theme_color": "#dfe6dc",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

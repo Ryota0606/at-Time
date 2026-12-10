@@ -1,0 +1,486 @@
+/* at Time — Figmaプロトタイプに合わせた配色 */
+:root {
+  --bg-top: #e4e9e0;
+  --bg-bottom: #d9e1d8;
+  --navy: #182a48;
+  --navy-deep: #101d36;
+  --ink: #1d2a3e;
+  --ink-muted: #6b7684;
+  --white: #f5f7fa;
+  --white-muted: #a9b4c4;
+  --fast: #f0a46c;   /* 早く：オレンジ */
+  --slow: #5ec4b5;   /* 遅く：ティール */
+  --accent: var(--slow);
+  --app-bg: #f7f8f5;  /* アプリを開いたときの無地の背景 */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--ink);
+  font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body[data-state="fast"] { --accent: var(--fast); }
+body[data-state="slow"] { --accent: var(--slow); }
+
+/* ---------- スマホで開いたとき：画面いっぱい ---------- */
+.phone { position: relative; min-height: 100dvh; }
+.island { display: none; }
+
+.display {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--app-bg);
+  transition: background 0.3s ease;
+}
+
+/* アプリを開いた画面（確認画面）：ホーム画面の上に重ね、グラデーションの背景にする */
+#check {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow-y: auto;
+  padding-top: 64px;
+  animation: none;
+  background:
+    radial-gradient(120% 60% at 0% 0%, #f1c9a8 0%, transparent 60%),
+    radial-gradient(90% 55% at 100% 35%, #8fb3c9 0%, transparent 65%),
+    radial-gradient(120% 70% at 30% 100%, #4f6f8c 0%, transparent 70%),
+    linear-gradient(160deg, #d9b8a6 0%, #9db4c2 45%, #5d7a93 100%);
+}
+@media (max-width: 599px), (max-height: 699px) {
+  #check { position: fixed; padding-top: calc(20px + env(safe-area-inset-top)); }
+}
+/* ウィジェット全体を押せるように */
+.widget { cursor: pointer; }
+#home { transform-origin: 50% 40%; }
+
+/* ---------- PCで開いたとき：iPhoneの枠に入れる ---------- */
+@media (min-width: 600px) and (min-height: 700px) {
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #2a2d33;
+  }
+  .phone {
+    width: 390px;
+    height: min(844px, calc(100vh - 32px));
+    min-height: 0;
+    padding: 12px;
+    border-radius: 62px;
+    background: #0b0c0f;
+    box-shadow: 0 0 0 2px #3a3d44, 0 40px 80px rgba(0, 0, 0, 0.5);
+  }
+  .display {
+    height: 100%;
+    min-height: 0;
+    border-radius: 50px;
+  }
+  .island {
+    display: block;
+    position: absolute;
+    z-index: 5;
+    top: 23px;
+    left: 50%;
+    width: 120px;
+    height: 34px;
+    margin-left: -60px;
+    border-radius: 20px;
+    background: #000;
+  }
+}
+
+/* ---------- ステータスバー ---------- */
+.statusbar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 54px;
+  padding: 6px 30px 0 36px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+body[data-screen="check"] .statusbar { color: #fff; }
+.sb-icons { display: flex; align-items: center; gap: 6px; }
+.bars { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+.bars i { width: 3px; background: currentColor; border-radius: 1px; }
+.bars i:nth-child(1) { height: 4px; }
+.bars i:nth-child(2) { height: 6px; }
+.bars i:nth-child(3) { height: 8px; }
+.bars i:nth-child(4) { height: 11px; }
+.wifi {
+  width: 15px;
+  height: 11px;
+  background: currentColor;
+  clip-path: polygon(50% 100%, 0 30%, 15% 12%, 35% 3%, 65% 3%, 85% 12%, 100% 30%);
+}
+.battery {
+  width: 25px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  opacity: 0.85;
+  border-radius: 4px;
+  padding: 1.5px;
+}
+.battery i { display: block; height: 100%; width: 80%; background: currentColor; border-radius: 2px; }
+
+/* スマホのブラウザで開いたときは本物のステータスバーがあるので隠す */
+@media (max-width: 599px), (max-height: 699px) {
+  .statusbar, .home-indicator { display: none; }
+}
+
+/* 右下の飾りの輪 */
+.ring {
+  position: absolute;
+  right: -90px;
+  bottom: 110px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  border: 36px solid rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+body[data-screen="home"] .ring { display: none; }  /* ホーム画面では右下の輪を出さない */
+
+.screen {
+  position: relative;
+  padding: 10px 18px 160px;
+  animation: fadein 0.35s ease;
+}
+@media (max-width: 599px), (max-height: 699px) {
+  .screen { padding-top: calc(20px + env(safe-area-inset-top)); }
+}
+
+/* ---------- 紺のカード ---------- */
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 18px 20px;
+  color: var(--white);
+  background: radial-gradient(120% 140% at 100% 0%, #2c4470 0%, var(--navy) 45%, var(--navy-deep) 100%);
+  box-shadow: 0 14px 34px rgba(16, 29, 54, 0.25);
+}
+
+/* 判定に合わせて、右上の光がゆっくり／速く脈打つ */
+.card::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 65%);
+  opacity: 0.18;
+  pointer-events: none;
+}
+body[data-state="fast"] .card::before { animation: pulse 1.6s ease-in-out infinite; }
+body[data-state="slow"] .card::before { animation: pulse 6s ease-in-out infinite; }
+
+@keyframes pulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.12; }
+  50%      { transform: scale(1.1);  opacity: 0.3; }
+}
+
+.tag {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  color: var(--white-muted);
+}
+.tag-right { margin-left: auto; }
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fast);
+}
+
+.feeling {
+  color: var(--accent);
+  transition: color 0.6s ease;
+}
+
+/* ---------- ウィジェット ---------- */
+.widget { min-height: 168px; }
+
+.message {
+  position: relative;
+  margin: 26px 0 30px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.link {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  color: var(--white-muted);
+  cursor: pointer;
+}
+
+/* ウィジェットの下の名前（iPhoneのウィジェットと同じ） */
+.widget-name {
+  margin: 6px 0 22px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+/* ---------- ホーム画面のアプリアイコン（iPhone風） ---------- */
+.apps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px 0;
+  padding: 0 4px;
+}
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.app > span {
+  font-size: 11px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ico {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.ico svg { width: 60%; height: 60%; }
+
+.ico.cal      { background: #fff; display: block; text-align: center; }
+.cal-day      { display: block; margin-top: 7px; font-size: 10px; font-weight: 700; color: #ef4444; }
+.cal-num      { display: block; margin-top: -2px; font-size: 30px; font-weight: 300; color: #111; }
+.ico.photo    { background: linear-gradient(135deg, #f59e0b, #ec4899 55%, #8b5cf6); }
+.ico.camera   { background: linear-gradient(180deg, #9ca3af, #4b5563); }
+.ico.weather  { background: linear-gradient(180deg, #38bdf8, #2563eb); }
+.ico.clock    { background: #111; }
+.ico.map      { background: linear-gradient(135deg, #bbf7d0, #86efac 50%, #fde68a); }
+.ico.notes    { background: linear-gradient(180deg, #fde047 0 26%, #fffbea 26%); }
+.ico.settings { background: linear-gradient(180deg, #a1a1aa, #52525b); }
+.ico.attime   { background: #f2f2f2; }  /* スライド表紙と同じ薄いグレー */
+.ico.attime svg { width: 100%; height: 100%; }
+.app-attime {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.app-attime:active .ico { transform: scale(0.94); }
+.ico { transition: transform 0.15s ease; }
+.ico.tel      { background: linear-gradient(180deg, #4ade80, #16a34a); }
+.ico.msg      { background: linear-gradient(180deg, #4ade80, #16a34a); }
+.ico.mail     { background: linear-gradient(180deg, #60a5fa, #2563eb); }
+.ico.music    { background: linear-gradient(180deg, #fb7185, #e11d48); }
+
+/* 画面下：検索とドック */
+.homebar {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.search {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(29, 42, 62, 0.08);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.dock {
+  display: flex;
+  justify-content: space-around;
+  width: calc(100% - 24px);
+  padding: 14px 10px;
+  border-radius: 32px;
+  background: rgba(29, 42, 62, 0.07);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+@media (max-width: 599px), (max-height: 699px) {
+  .homebar { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .ico { width: min(62px, 15vw); height: min(62px, 15vw); }
+}
+
+/* ---------- 確認画面 ---------- */
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  font-size: 13px;
+}
+
+.back {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.nav-title { color: var(--ink-muted); font-size: 12px; }
+
+.eyebrow { margin: 0 0 8px; font-size: 11px; color: var(--ink-muted); }
+
+.title {
+  margin: 0 0 10px;
+  font-size: 28px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.lead { margin: 0 0 28px; font-size: 12px; color: var(--ink-muted); }
+
+.question, .thanks { padding: 18px 20px 22px; }
+
+.now  { position: relative; margin: 36px 0 6px; font-size: 13px; }
+.ask  { position: relative; margin: 0 0 22px; font-size: 22px; font-weight: 700; }
+
+.buttons { position: relative; display: flex; gap: 10px; }
+
+.btn {
+  flex: 1;
+  padding: 13px 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn.primary { border: 0; background: var(--fast); color: var(--navy-deep); }
+.btn.dark    { border: 1px solid #3b4d6e; background: #23365a; color: var(--white); }
+
+.thanks { text-align: center; }
+.check-icon {
+  width: 46px;
+  height: 46px;
+  margin: 34px auto 18px;
+  border-radius: 50%;
+  border: 6px solid rgba(94, 196, 181, 0.35);
+  background: var(--slow);
+  color: var(--navy-deep);
+  font-weight: 700;
+  line-height: 34px;
+}
+.thanks-title { margin: 0 0 6px; font-size: 22px; font-weight: 700; }
+.thanks-sub   { margin: 0 0 12px; font-size: 12px; color: var(--white-muted); }
+
+
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- デモパネル（Figmaの「表示を切り替える」） ---------- */
+/* スマホ：画面の下に重ねる（ドックはその上に逃がす） */
+.demo {
+  position: fixed;
+  z-index: 6;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(245, 247, 243, 0.95);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  font-size: 11px;
+}
+@media (max-width: 599px), (max-height: 699px) {
+  body.is-demo .homebar { bottom: calc(132px + env(safe-area-inset-bottom)); }
+}
+/* PC：iPhoneの横に出す */
+@media (min-width: 600px) and (min-height: 700px) {
+  .phone { position: relative; }
+  .demo {
+    position: absolute;
+    left: calc(100% + 28px);
+    right: auto;
+    bottom: 40px;
+    width: 240px;
+  }
+}
+.demo-title { margin: 0 0 8px; color: var(--ink-muted); }
+.demo-row { display: flex; gap: 8px; }
+.demo button {
+  flex: 1;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+body[data-state="fast"] .demo [data-demo="fast"] { background: #d9783f; color: #fff; }
+body[data-state="slow"] .demo [data-demo="slow"] { background: #3f9488; color: #fff; }
+.demo [data-demo="reset"] { flex: 0.8; font-weight: 400; color: var(--ink-muted); }
+.demo-log {
+  margin: 8px 0 0;
+  color: var(--ink-muted);
+  white-space: pre-wrap;
+  font-size: 10px;
+}
+
+.home-indicator {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 8px;
+  width: 134px;
+  height: 5px;
+  margin-left: -67px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+body[data-screen="check"] .home-indicator { background: #fff; }
+
+[hidden] { display: none !important; }
+
+/* 確認画面はグラデーションの上なので、文字を白にする */
+body[data-screen="check"] .back,
+body[data-screen="check"] .title { color: #fff; }
+body[data-screen="check"] .nav-title,
+body[data-screen="check"] .eyebrow,
+body[data-screen="check"] .lead { color: rgba(255, 255, 255, 0.82); }
+body[data-screen="check"] .title,
+body[data-screen="check"] .lead { text-shadow: 0 1px 3px rgba(16, 29, 54, 0.25); }
